@@ -1,0 +1,16 @@
+# ---- Python ----
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# ---- 本地环境与密钥（勿提交） ----
+.env
+*.pem
+
+# ---- 运行产物 ----
+*.log
+dist/
+.DS_Store
+Thumbs.db

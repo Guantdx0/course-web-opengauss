@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}账号管理{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>系统账号管理</h1>
+  <span class="sub">账号与业务数据解耦，通过 ref_id 关联学号 / 工号</span>
+</div>
+
+<div class="grid-2 wide-right">
+  <section class="card">
+    <div class="card-head"><h2>账号列表（{{ accounts|length }}）</h2></div>
+    <div class="table-wrap">
+      <table class="table">
+        <thead><tr><th>用户名</th><th>角色</th><th>关联编号</th><th>显示名</th><th>最近登录</th></tr></thead>
+        <tbody>
+        {% for a in accounts %}
+          <tr>
+            <td><code>{{ a.username }}</code></td>
+            <td><span class="tag role-{{ a.role_code }}">{{ ROLE_CN.get(a.role_code, a.role_code) }}</span></td>
+            <td>{{ a.ref_id or '—' }}</td>
+            <td>{{ a.display_name or '' }}</td>
+            <td class="nowrap">{{ a.last_login.strftime('%Y-%m-%d %H:%M') if a.last_login else '从未登录' }}</td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="card-head"><h2>新建账号</h2></div>
+    <form method="post" action="/admin/users" class="form">
+      <label>用户名
+        <input type="text" name="username" required placeholder="例如 u202341013 或 T1007">
+      </label>
+      <label>初始密码
+        <input type="password" name="password" required minlength="8" placeholder="至少 8 位">
+      </label>
+      <label>角色
+        <select name="role_code" required>
+          <option value="student">学生</option>
+          <option value="teacher">教师</option>
+          <option value="admin">管理员</option>
+        </select>
+      </label>
+      <label>关联学号 / 工号
+        <input type="text" name="ref_id" placeholder="学生填学号，教师填工号，管理员可留空">
+      </label>
+      <label>显示名
+        <input type="text" name="display_name" placeholder="例如 张同学">
+      </label>
+      <button type="submit" class="btn primary block">创建账号</button>
+      <p class="hint">密码使用 PBKDF2-HMAC-SHA256（12 万次迭代）加盐存储，数据库中不保存明文。</p>
+    </form>
+  </section>
+</div>
+{% endblock %}

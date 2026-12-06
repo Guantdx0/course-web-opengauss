@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}我的授课{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>教师工作台</h1>
+  <span class="sub">{{ user.display_name }} 老师 · 工号 {{ user.ref_id }}</span>
+</div>
+
+<div class="stat-row">
+  <div class="stat"><span class="stat-label">授课班级</span><span class="stat-value">{{ summary.sections }}</span></div>
+  <div class="stat"><span class="stat-label">选课学生（人次）</span><span class="stat-value">{{ summary.students }}</span></div>
+  <div class="stat"><span class="stat-label">待录入成绩</span>
+    <span class="stat-value {% if summary.pending %}warn{% endif %}">{{ summary.pending }}</span></div>
+</div>
+
+<section class="card">
+  <div class="card-head">
+    <h2>我负责的课程班</h2>
+    <span class="hint">当前学期：{{ TERM_LABEL }}</span>
+  </div>
+  <div class="table-wrap">
+    <table class="table">
+      <thead>
+      <tr>
+        <th>学期</th><th>课程号</th><th>课程名称</th><th>班号</th><th>学分</th>
+        <th>上课时间</th><th>地点</th><th>选课人数</th><th>待录入</th><th class="right">操作</th>
+      </tr>
+      </thead>
+      <tbody>
+      {% for s in sections %}
+        <tr class="{% if s.is_current %}current{% endif %}">
+          <td>{{ s.year }} {{ SEMESTER_CN.get(s.semester, s.semester) }}{% if s.is_current %} <span class="tag ok">当前</span>{% endif %}</td>
+          <td><code>{{ s.course_id }}</code></td>
+          <td>{{ s.title }}</td>
+          <td>{{ s.sec_id }}</td>
+          <td>{{ s.credits }}</td>
+          <td>{{ s.day|slot(s.start_hr, s.start_min, s.end_hr, s.end_min) }}</td>
+          <td>{{ s.building or '—' }} {{ s.room_number or '' }}</td>
+          <td>{{ s.enrolled }} / {{ s.capacity }}</td>
+          <td>{% if s.pending %}<span class="tag warn">{{ s.pending }}</span>{% else %}<span class="tag ok">已完成</span>{% endif %}</td>
+          <td class="right">
+            <a class="btn tiny"
+               href="/teacher/section?course_id={{ s.course_id }}&sec_id={{ s.sec_id }}&semester={{ s.semester }}&year={{ s.year }}">成绩管理</a>
+          </td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

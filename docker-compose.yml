@@ -1,0 +1,59 @@
+name: course-web
+
+services:
+  db:
+    image: opengauss/opengauss:5.0.0
+    container_name: course-db
+    restart: unless-stopped
+    environment:
+      GS_PASSWORD: ${GS_PASSWORD:-Gauss@2026}
+      # 镜像自身不再创建业务库，由 db/init/01_app_user.sh 以 UTF8 创建
+      GS_DB: postgres
+      DB_NAME: ${DB_NAME:-course_db}
+      # 官方镜像默认使用 sha256 认证，libpq/psycopg2 仅支持 md5
+      GS_HOST_AUTH_METHOD: md5
+      APP_DB_PASSWORD: ${DB_PASSWORD:-AppUser@2026}
+      OTHER_PG_CONF: |
+        password_encryption_type = 0
+        max_connections = 200
+        log_min_messages = warning
+    # openGauss 的 MOT 引擎需要 SYS_NICE 权限做 NUMA 内存绑定
+    cap_add:
+      - SYS_NICE
+    volumes:
+      - ogdata:/var/lib/opengauss/data
+      - ./db/init:/docker-entrypoint-initdb.d:ro
+    ports:
+      - "${DB_PORT_HOST:-15432}:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c 'exec 3<>/dev/tcp/127.0.0.1/5432' || exit 1"]
+      interval: 10s
+      timeout: 10s
+      retries: 30
+      start_period: 60s
+
+  web:
+    build: .
+    image: course-web:1.0.0
+    container_name: course-web
+    restart: unless-stopped
+    environment:
+      DB_HOST: db
+      DB_PORT: 5432
+      DB_NAME: ${DB_NAME:-course_db}
+      DB_USER: app_user
+      DB_PASSWORD: ${DB_PASSWORD:-AppUser@2026}
+      SESSION_SECRET: ${SESSION_SECRET:-please-change-this-session-secret}
+      TERM_SEMESTER: ${TERM_SEMESTER:-Fall}
+      TERM_YEAR: ${TERM_YEAR:-2026}
+      TZ: Asia/Shanghai
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "${WEB_PORT_HOST:-8080}:8000"
+
+volumes:
+  ogdata:
+    name: course-web-ogdata
+

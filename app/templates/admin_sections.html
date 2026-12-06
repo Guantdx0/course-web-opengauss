@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% block title %}开课管理{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>开课管理</h1>
+  <span class="sub">{{ TERM_LABEL }}</span>
+</div>
+
+<section class="card">
+  <div class="card-head">
+    <h2>本学期课程班</h2>
+    <span class="hint">合计 {{ sections|length }} 个教学班</span>
+  </div>
+  <div class="table-wrap">
+    <table class="table">
+      <thead>
+      <tr><th>课程号</th><th>课程名称</th><th>班号</th><th>教师</th><th>学分</th>
+        <th>时段</th><th>教室</th><th>选课</th><th>平均绩点</th></tr>
+      </thead>
+      <tbody>
+      {% for s in sections %}
+        <tr>
+          <td><code>{{ s.course_id }}</code></td>
+          <td>{{ s.title }}</td>
+          <td>{{ s.sec_id }}</td>
+          <td>{{ s.teachers or '待安排' }}</td>
+          <td>{{ s.credits }}</td>
+          <td>{{ s.time_slot_id or '—' }}</td>
+          <td>{{ s.building or '—' }} {{ s.room_number or '' }}</td>
+          <td>{{ s.enrolled }} / {{ s.capacity }}</td>
+          <td>{{ s.avg_gp or '—' }}</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="card">
+  <div class="card-head">
+    <h2>新增开课</h2>
+    <span class="hint">写入 section 表，可同时指定任课教师（teaches 表）</span>
+  </div>
+  <form method="post" action="/admin/sections" class="form grid-form">
+    <label>课程
+      <select name="course_id" required>
+        {% for c in courses %}<option value="{{ c.course_id }}">{{ c.course_id }} {{ c.title }}</option>{% endfor %}
+      </select>
+    </label>
+    <label>班号 <input type="text" name="sec_id" required value="01"></label>
+    <label>学期
+      <select name="semester" required>
+        <option value="Fall" selected>秋季 Fall</option>
+        <option value="Spring">春季 Spring</option>
+        <option value="Summer">夏季 Summer</option>
+        <option value="Winter">冬季 Winter</option>
+      </select>
+    </label>
+    <label>年份 <input type="number" name="year" value="2026" min="2000" max="2100" required></label>
+    <label>教室
+      <select name="room_key">
+        <option value="">— 不指定 —</option>
+        {% for r in classrooms %}<option value="{{ r.building }}|{{ r.room_number }}">{{ r.building }} {{ r.room_number }}（{{ r.capacity }} 座）</option>{% endfor %}
+      </select>
+    </label>
+    <label>上课时段
+      <select name="time_slot_id">
+        <option value="">— 不指定 —</option>
+        {% for t in slots %}<option value="{{ t.time_slot_id }}">{{ t.time_slot_id }} {{ DAY_CN.get(t.day, t.day) }} {{ '%02d:%02d'|format(t.start_hr, t.start_min) }}-{{ '%02d:%02d'|format(t.end_hr, t.end_min) }}</option>{% endfor %}
+      </select>
+    </label>
+    <label>容量 <input type="number" name="capacity" value="60" min="1" max="500" required></label>
+    <label>任课教师
+      <select name="teacher_id">
+        <option value="">— 暂不指定 —</option>
+        {% for t in teachers %}<option value="{{ t.id }}">{{ t.id }} {{ t.name }}</option>{% endfor %}
+      </select>
+    </label>
+    <div class="form-actions">
+      <button class="btn primary" type="submit">创建课程班</button>
+    </div>
+  </form>
+</section>
+{% endblock %}

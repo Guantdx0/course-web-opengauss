@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+{% block title %}我的选课{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>学生工作台</h1>
+  <span class="sub">{{ TERM_LABEL }} · 选课进行中</span>
+</div>
+
+<div class="stat-row">
+  <div class="stat"><span class="stat-label">学号</span><span class="stat-value small">{{ profile.id }}</span></div>
+  <div class="stat"><span class="stat-label">姓名</span><span class="stat-value small">{{ profile.name }}</span></div>
+  <div class="stat"><span class="stat-label">院系</span><span class="stat-value small">{{ profile.dept_name }}</span></div>
+  <div class="stat"><span class="stat-label">已修学分</span><span class="stat-value">{{ profile.tot_cred or 0 }}</span></div>
+  <div class="stat"><span class="stat-label">加权平均绩点</span>
+    <span class="stat-value {% if profile.gpa and profile.gpa >= 3.5 %}good{% endif %}">{{ profile.gpa or '—' }}</span></div>
+  <div class="stat"><span class="stat-label">本学期已选学分</span><span class="stat-value">{{ enrolled_credits }}</span></div>
+</div>
+
+<section class="card">
+  <div class="card-head">
+    <h2>可选课程（{{ TERM_LABEL }}）</h2>
+    <span class="hint">选课由数据库触发器校验容量、时间冲突与成绩状态</span>
+  </div>
+  <div class="table-wrap">
+    <table class="table">
+      <thead>
+      <tr>
+        <th>课程号</th><th>课程名称</th><th>学分</th><th>班号</th><th>任课教师</th>
+        <th>上课时间</th><th>地点</th><th>选课人数</th><th class="right">操作</th>
+      </tr>
+      </thead>
+      <tbody>
+      {% for s in sections %}
+        <tr>
+          <td><code>{{ s.course_id }}</code></td>
+          <td>{{ s.title }}</td>
+          <td>{{ s.credits }}</td>
+          <td>{{ s.sec_id }}</td>
+          <td>{{ s.teachers or '待安排' }}</td>
+          <td>{{ s.day|slot(s.start_hr, s.start_min, s.end_hr, s.end_min) }}</td>
+          <td>{{ s.building or '—' }} {{ s.room_number or '' }}</td>
+          <td>
+            <div class="meter" title="{{ s.enrolled }}/{{ s.capacity }}">
+              <span style="width: {{ ((s.enrolled / s.capacity) * 100)|round(0, 'floor') }}%"></span>
+            </div>
+            <small>{{ s.enrolled }} / {{ s.capacity }}</small>
+          </td>
+          <td class="right">
+            {% if s.is_enrolled %}
+              <span class="tag ok">已选</span>
+              <form method="post" action="/student/drop" class="inline">
+                <input type="hidden" name="course_id" value="{{ s.course_id }}">
+                <input type="hidden" name="sec_id" value="{{ s.sec_id }}">
+                <button class="btn tiny ghost" type="submit">退课</button>
+              </form>
+            {% else %}
+              <form method="post" action="/student/enroll" class="inline">
+                <input type="hidden" name="course_id" value="{{ s.course_id }}">
+                <input type="hidden" name="sec_id" value="{{ s.sec_id }}">
+                <button class="btn tiny primary" type="submit">选课</button>
+              </form>
+            {% endif %}
+          </td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<div class="grid-2">
+  <section class="card">
+    <div class="card-head"><h2>我的课表</h2><span class="hint">共 {{ schedule|length }} 门</span></div>
+    {% if schedule %}
+    <table class="table">
+      <thead><tr><th>时间</th><th>课程</th><th>地点</th><th>教师</th></tr></thead>
+      <tbody>
+      {% for c in schedule %}
+        <tr>
+          <td>{{ c.day|slot(c.start_hr, c.start_min, c.end_hr, c.end_min) }}</td>
+          <td>{{ c.course_id }} {{ c.title }}</td>
+          <td>{{ c.building or '—' }} {{ c.room_number or '' }}</td>
+          <td>{{ c.teachers or '待安排' }}</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+      <p class="empty">本学期尚未选课</p>
+    {% endif %}
+  </section>
+
+  <section class="card">
+    <div class="card-head"><h2>成绩单</h2><span class="hint">GPA 由视图 v_student_gpa 计算</span></div>
+    {% if grades %}
+    <table class="table">
+      <thead><tr><th>学期</th><th>课程</th><th>学分</th><th>成绩</th><th>绩点</th></tr></thead>
+      <tbody>
+      {% for g in grades %}
+        <tr>
+          <td>{{ g.year }} {{ SEMESTER_CN.get(g.semester, g.semester) }}</td>
+          <td>{{ g.course_id }} {{ g.title }}</td>
+          <td>{{ g.credits }}</td>
+          <td><span class="grade {{ g.grade|grade_class }}">{{ g.grade }}</span></td>
+          <td>{{ g.grade_point }}</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+      <p class="empty">暂无已出成绩的课程</p>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

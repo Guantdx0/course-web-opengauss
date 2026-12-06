@@ -1,0 +1,12 @@
+# 统一使用 LF，避免 Windows 检出时 shell 脚本出现 CRLF 导致容器内执行失败
+* text=auto eol=lf
+
+*.sh    text eol=lf
+*.py    text eol=lf
+Dockerfile       text eol=lf
+*.yml   text eol=lf
+*.md    text eol=lf
+
+*.png   binary
+*.jpg   binary
+*.zip   binary

@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% block title %}成绩管理{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>{{ section.title }} <span class="muted">（{{ section.course_id }}-{{ section.sec_id }}）</span></h1>
+  <a class="btn ghost" href="/teacher">← 返回授课列表</a>
+</div>
+
+<div class="stat-row">
+  <div class="stat"><span class="stat-label">学期</span><span class="stat-value small">{{ section.year }} {{ SEMESTER_CN.get(section.semester, section.semester) }}</span></div>
+  <div class="stat"><span class="stat-label">上课时间</span><span class="stat-value small">{{ section.day|slot(section.start_hr, section.start_min, section.end_hr, section.end_min) }}</span></div>
+  <div class="stat"><span class="stat-label">地点</span><span class="stat-value small">{{ section.building or '—' }} {{ section.room_number or '' }}</span></div>
+  <div class="stat"><span class="stat-label">选课人数</span><span class="stat-value">{{ section.enrolled }}</span></div>
+  <div class="stat"><span class="stat-label">已录入</span><span class="stat-value">{{ graded_count }}</span></div>
+  <div class="stat"><span class="stat-label">平均绩点</span><span class="stat-value">{{ avg_gp or '—' }}</span></div>
+</div>
+
+<div class="grid-2 wide-left">
+  <section class="card">
+    <div class="card-head">
+      <h2>学生名单与成绩录入</h2>
+      <span class="hint">成绩等级：A+ ~ F，可留空表示未出分</span>
+    </div>
+    <form method="post" action="/teacher/grades">
+      <input type="hidden" name="course_id" value="{{ section.course_id }}">
+      <input type="hidden" name="sec_id" value="{{ section.sec_id }}">
+      <input type="hidden" name="semester" value="{{ section.semester }}">
+      <input type="hidden" name="year" value="{{ section.year }}">
+      <div class="table-wrap">
+        <table class="table">
+          <thead><tr><th>学号</th><th>姓名</th><th>院系</th><th>当前成绩</th><th style="width: 130px">录入</th></tr></thead>
+          <tbody>
+          {% for st in students %}
+            <tr>
+              <td><code>{{ st.id }}</code></td>
+              <td>{{ st.name }}</td>
+              <td>{{ st.dept_name }}</td>
+              <td><span class="grade {{ st.grade|grade_class }}">{{ st.grade or '未录入' }}</span></td>
+              <td>
+                <select name="grade__{{ st.id }}">
+                  <option value="">未录入</option>
+                  {% for g in valid_grades %}
+                    <option value="{{ g }}" {% if st.grade == g %}selected{% endif %}>{{ g }}</option>
+                  {% endfor %}
+                </select>
+              </td>
+            </tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% if students %}
+      <div class="form-actions">
+        <button class="btn primary" type="submit">保存成绩</button>
+        <span class="hint">提交后立即写入 takes 表，学生端可查询</span>
+      </div>
+      {% endif %}
+    </form>
+  </section>
+
+  <section class="card">
+    <div class="card-head"><h2>成绩分布</h2></div>
+    {% if distribution %}
+      {% set max_n = distribution|map(attribute='n')|max %}
+      <ul class="bars">
+        {% for d in distribution %}
+          <li>
+            <span class="bar-label">{{ d.grade }}</span>
+            <span class="bar-track"><span class="bar-fill" style="width: {{ (d.n / max_n * 100)|round(0, 'floor') }}%"></span></span>
+            <span class="bar-value">{{ d.n }} 人</span>
+          </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p class="empty">该课程班暂无学生</p>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

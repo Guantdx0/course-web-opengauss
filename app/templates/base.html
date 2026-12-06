@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}教务系统{% endblock %} · 高校教务选课管理系统</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <span class="logo">🎓</span>
+    <span>高校教务选课管理系统</span>
+    <span class="term">{{ TERM_LABEL }}</span>
+  </div>
+  {% if user %}
+  <nav class="nav">
+    {% if user.role == 'student' %}<a href="/student">我的选课</a>{% endif %}
+    {% if user.role == 'teacher' %}<a href="/teacher">我的授课</a>{% endif %}
+    {% if user.role == 'admin' %}
+      <a href="/admin">数据看板</a>
+      <a href="/admin/sections">开课管理</a>
+      <a href="/admin/users">账号管理</a>
+      <a href="/admin/logs">审计日志</a>
+    {% endif %}
+    <span class="who">{{ user.display_name }}<em>{{ ROLE_CN.get(user.role, user.role) }}</em></span>
+    <a class="btn-ghost" href="/logout">退出</a>
+  </nav>
+  {% endif %}
+</header>
+
+<main class="container">
+  {% if msg %}<div class="flash ok">✔ {{ msg }}</div>{% endif %}
+  {% if err %}<div class="flash bad">✘ {{ err }}</div>{% endif %}
+  {% block content %}{% endblock %}
+</main>
+
+<footer class="footer">
+  数据库系统原理课程实验 · 后端 FastAPI · 数据库 openGauss 5.0 · 容器 Docker Compose
+</footer>
+</body>
+</html>

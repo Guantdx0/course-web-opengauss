@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block title %}数据看板{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>教务数据看板</h1>
+  <span class="sub">{{ TERM_LABEL }}</span>
+</div>
+
+<div class="stat-row">
+  <div class="stat"><span class="stat-label">在校学生</span><span class="stat-value">{{ totals.students }}</span></div>
+  <div class="stat"><span class="stat-label">教师</span><span class="stat-value">{{ totals.teachers }}</span></div>
+  <div class="stat"><span class="stat-label">课程</span><span class="stat-value">{{ totals.courses }}</span></div>
+  <div class="stat"><span class="stat-label">本学期课程班</span><span class="stat-value">{{ totals.sections }}</span></div>
+  <div class="stat"><span class="stat-label">本学期选课人次</span><span class="stat-value">{{ totals.enrollments }}</span></div>
+  <div class="stat"><span class="stat-label">系统账号</span><span class="stat-value">{{ totals.accounts }}</span></div>
+  <div class="stat"><span class="stat-label">待录入成绩</span>
+    <span class="stat-value {% if totals.pending_grades %}warn{% endif %}">{{ totals.pending_grades }}</span></div>
+</div>
+
+<div class="grid-2">
+  <section class="card">
+    <div class="card-head"><h2>院系概览</h2><span class="hint">视图 v_dept_stat</span></div>
+    <table class="table">
+      <thead><tr><th>院系</th><th>楼宇</th><th>学生</th><th>教师</th><th>课程</th></tr></thead>
+      <tbody>
+      {% for d in depts %}
+        <tr>
+          <td>{{ d.dept_name }}</td>
+          <td>{{ d.building }}</td>
+          <td>{{ d.student_count }}</td>
+          <td>{{ d.teacher_count }}</td>
+          <td>{{ d.course_count }}</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </section>
+
+  <section class="card">
+    <div class="card-head"><h2>选课热度 Top 8</h2><span class="hint">视图 v_section_stat</span></div>
+    {% if top_sections %}
+      {% set max_enrolled = top_sections|map(attribute='enrolled')|max %}
+      <ul class="bars">
+        {% for s in top_sections %}
+          <li>
+            <span class="bar-label">{{ s.course_id }}-{{ s.sec_id }}</span>
+            <span class="bar-track">
+              <span class="bar-fill" style="width: {{ (s.enrolled / (max_enrolled or 1) * 100)|round(0, 'floor') }}%"></span>
+            </span>
+            <span class="bar-value">{{ s.enrolled }}/{{ s.capacity }}</span>
+          </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p class="empty">本学期还没有开课数据</p>
+    {% endif %}
+  </section>
+</div>
+
+<section class="card">
+  <div class="card-head">
+    <h2>最近操作日志</h2>
+    <a class="btn tiny ghost" href="/admin/logs">查看全部</a>
+  </div>
+  <table class="table">
+    <thead><tr><th>时间</th><th>账号</th><th>操作</th><th>详情</th><th>来源 IP</th></tr></thead>
+    <tbody>
+    {% for l in logs %}
+      <tr>
+        <td class="nowrap">{{ l.created_at.strftime('%Y-%m-%d %H:%M:%S') }}</td>
+        <td>{{ l.username or '—' }}</td>
+        <td>{{ l.action_desc }}</td>
+        <td class="muted">{{ l.detail or '' }}</td>
+        <td class="nowrap">{{ l.client_ip }}</td>
+      </tr>
+    {% else %}
+      <tr><td colspan="5" class="empty">暂无日志</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endblock %}

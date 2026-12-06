@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}登录{% endblock %}
+{% block content %}
+<div class="login-wrap">
+  <div class="card login-card">
+    <h1>用户登录</h1>
+    <p class="sub">请使用学号 / 工号 / 管理员账号登录，账号由教务管理员统一分配。</p>
+    <form method="post" action="/login" class="form">
+      <label>用户名
+        <input type="text" name="username" placeholder="例如 u202341001 或 T1001" required autofocus>
+      </label>
+      <label>密码
+        <input type="password" name="password" placeholder="请输入密码" required>
+      </label>
+      <button type="submit" class="btn primary block">登 录</button>
+    </form>
+  </div>
+
+  <div class="card demo-card">
+    <h2>演示账号</h2>
+    <table class="table compact">
+      <thead>
+        <tr><th>角色</th><th>用户名</th><th>密码</th><th></th></tr>
+      </thead>
+      <tbody>
+        <tr><td>管理员</td><td><code>admin</code></td><td><code>Admin@2026</code></td>
+            <td><button class="btn tiny" data-user="admin" data-pass="Admin@2026">填入</button></td></tr>
+        <tr><td>教师</td><td><code>T1001</code></td><td><code>Teacher@2026</code></td>
+            <td><button class="btn tiny" data-user="T1001" data-pass="Teacher@2026">填入</button></td></tr>
+        <tr><td>学生</td><td><code>u202341001</code></td><td><code>Student@2026</code></td>
+            <td><button class="btn tiny" data-user="u202341001" data-pass="Student@2026">填入</button></td></tr>
+      </tbody>
+    </table>
+    <p class="hint">学生账号规则：学号小写；教师账号：工号；初始密码统一分配，可由管理员重置。</p>
+  </div>
+</div>
+<script>
+  document.querySelectorAll('button[data-user]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      document.querySelector('input[name=username]').value = btn.dataset.user;
+      document.querySelector('input[name=password]').value = btn.dataset.pass;
+    });
+  });
+</script>
+{% endblock %}
