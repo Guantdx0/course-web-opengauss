@@ -3,7 +3,7 @@
 基于 **openGauss 5.0.0** 的高校教务选课 Web 应用，后端使用 **FastAPI + psycopg2**，
 前端使用 **Jinja2 服务端渲染**，通过 **Docker Compose** 一条命令完成部署。
 
-> 数据库系统原理课程实验项目 · 小组成员：唐博文、冯孟熙、齐烽捷
+> 数据库系统原理课程实验项目 · 小组成员：tbw，fmx，qfj
 >
 > **源码仓库（GitHub）**：<https://github.com/Guantdx0/course-web-opengauss>
 >
